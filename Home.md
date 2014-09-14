@@ -1,1 +1,3 @@
-Welcome to the libemp wiki!
+LibEMP has been a long time in the making, both due to incremental designs as well as development. However, this does not mean it is perfect; far from it. While we are busy experimenting and building up from theory, we may have missed practical modifications or additions which lead to a much better system. We urge you to show us our mistakes and would be overjoyed if you help us fix them! This includes within documentation as well as source code.
+
+That being said, welcome to the libemp wiki!
