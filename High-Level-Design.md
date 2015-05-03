@@ -15,17 +15,19 @@ _TODO: Link to Event Monitor API._
 
 ## The Event Buffer
 
-Events need to be stored, either for later processing or for visualization. The Event Buffer encapsulates that storage. At bare minimum this could be an in memory queue, however this does not preclude a more complex mechanism or even a remote database. 
+Events need to be stored, either for later processing, visualization, or merely for logging. The Event Buffer encapsulates that storage. At bare minimum this could be an in-memory queue, however this does not preclude a more complex mechanism or even a remote database. 
+
+LibEMP provides a number of buffer implementations with different goals and performance characteristics:
+* Simple In-memory Queue: Fast, sequencing, in-memory queue; useful for multiple Monitors you wish to serialize events for. Requires a local Sink.
+* Batching Multi-Queue: Fast, non-sequencing, in-memory queue; useful for multiple Monitors and a local Sink.
+* Mnesia Queue: Eventually consistent, sequencing, potentially remote and on-disk, queue; useful for distributed systems with multiple nodes for Monitors and/or Sinks.
+
+Buffers differ from Monitors in that only a single instance may be instantiated. Many more specialized buffers can be built on a per-application basis, but the modularity of LibEMP allows for easy testing and comparison.
 
 _TODO: Link to Event Buffer Definition._
 
 ## The Event Sink
 
-Events which need processing can be pulled out of the buffer via the Event Sink API.
+To process events all one needs to do is implement an Event Sink. The EMP application provides an implementation of a dynamic, self-modifying, Event Sink which unifies over the domain of registered Events. 
 
 _TODO: Link to Event Sink Definition._
-
-
-# Distributed LibEMP
-
-A LibEMP "Node" is defined as a Buffer and at least one Monitor or Sink.
