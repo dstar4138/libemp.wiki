@@ -15,7 +15,7 @@ _TODO: Link to Event Monitor API._
 
 ## The Event Buffer
 
-Events need to be stored, either for later processing, visualization, or merely for logging. The Event Buffer encapsulates that storage. At bare minimum this could be an in-memory queue, however this does not preclude a more complex mechanism or even a remote database. 
+Events need to be stored, either for later processing, visualization, or merely for logging. The Event Buffer encapsulates that storage. At bare minimum this could be an in-memory queue, however this does not preclude a more complex mechanism or even a remote database. In fact, a distributed Buffer is the mechanism by which LibEMP does distributed event processing.
 
 LibEMP provides a number of buffer implementations with different goals and performance characteristics:
 * Simple In-memory Queue: Fast, sequencing, in-memory queue; useful for multiple Monitors you wish to serialize events for. Requires a local Sink.
