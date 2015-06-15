@@ -1,4 +1,4 @@
-Composing event sinks is an interesting topic. The point of this document is to discuss the alternative approaches to composable event sinks and look into whether options are missed by choosing one way over another. We also want to keep in mind that the end goal will be to make a highly fault-tolerant event processor (i.e. our processor `EP = (f ∘ g ∘ h)` where `f,g,h` are all event sinks that perform a small specific task on a subset of the potential events).
+Composing event sinks is an interesting topic. The point of this document is to discuss the alternative approaches to composable event sinks and look into whether options are missed by choosing one way over another. 
 
 Before we turn this into an abstract discussion, lets talk about something more practical. Namely, what would a composed event processor look like functionally. Jumping straight into python-esque pseudo-code:
 
@@ -29,6 +29,12 @@ The issue here, by using a specific language syntax, we recoil in horror at the 
 2. Can we [memoize](https://en.wikipedia.org/wiki/Memoization) constant functions (e.g. `trigger_type2_err_event`)?
 3. How much concurrency can we sneak out of this (i.e. after passing checks, `trigger_type2_err_event` and `record_testing_values` can theoretically run in parallel)?
 4. Are there functions which require external state (e.g. `logger` may require file rotation after `N` events)?
+
+We also want to keep in mind that the end goal will be to make a highly fault-tolerant event processor. For example, our processor `EP = (f ∘ g ∘ h)` where `f,g,h` are all event sinks that perform a small specific task on a subset of the potential events; if each sink was broken up as a workflow, where potentially `g` resides on another machine, we have not only introduced complexity, but also potential for more faults.
+
+As such, `EP` should be considered our _Event Processor_, which is made up of composed _Event Sinks_. The Event Processor can then be instantiated as many times as we want to scale out, and run on as many machines as we want to provide fault-tolerance, without introducing the potential for errors. 
+
+_TODO: This makes it look like it's impossible to guarantee 'at least once' semantics for event processing?_
 
 ## Theory Discussion ##
 
