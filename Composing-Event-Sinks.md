@@ -34,7 +34,8 @@ We also want to keep in mind that the end goal will be to make a highly fault-to
 
 As such, `EP` should be considered our _Event Processor_, which is made up of composed _Event Sinks_. The Event Processor can then be instantiated as many times as we want to scale out, and run on as many machines as we want to provide fault-tolerance, without introducing the potential for errors. 
 
-_TODO: This makes it look like it's impossible to guarantee 'at least once' semantics for event processing?_
+_TODO: This makes it look like it's impossible to guarantee 'at least once' semantics for event processing?
+(False, this is based on the contract between the event processor and the event buffer. If the buffer wants to guarantee 'at least once' it must wait for the next 'get' message before unlocking the index.)_
 
 ## Theory Discussion ##
 
