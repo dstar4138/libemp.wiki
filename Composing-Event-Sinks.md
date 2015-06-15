@@ -56,7 +56,7 @@ Namely, when that first function application happens:
 
 The following get slightly more strict as we go. As a result the provide more guarantees, but also more restrictions:
 
-### Non-deterministic Concurrency ###
+#### Non-deterministic Concurrency ####
 
 The first option is to treat sink composition like a set and unify on all sinks, this can be with or without order of composition in mind. As a side effect, we would need to ignore the output, or force all sinks to pass the event through unscathed. This would look like:
 
@@ -68,7 +68,7 @@ The first option is to treat sink composition like a set and unify on all sinks,
 
 Processes `P` and `Q` are, in effect, run concurrently and there is no mechanism for short-circuiting besides building the check into both `f` and `g`. Perfect concurrency opportunities, as buffers can be treated as a 1 to Many broadcast to all Sinks. Not much customization available, and may lead to functionally large/inefficient Sink implementations.
 
-### Stack based Short-Circuit ###
+#### Stack based Short-Circuit ####
 
 Similarly to the above example, but instead, we have a strict order to the computation. 'f(y)' runs if and only if `g(z)` returns and provides a `y` which is in the domain of 'f'.
 
@@ -78,7 +78,7 @@ Similarly to the above example, but instead, we have a strict order to the compu
 
 `Q` and `P` do not have to be ordered, just the composition dictates that their results must pass through. They can run concurrently but chances are reduced as order is involved. We additionally get the ability/curse of mutating the event for the next Sink. We can add memoization on a per function basis.
 
-### Process-based Short-Circuit ###
+#### Process-based Short-Circuit ####
 
 Same as above, except without the ability/curse of mutating the event for the next Sink. Here: `f(z)` runs if and only if `g(z)` does not return a `STOP` process.
 
@@ -86,3 +86,40 @@ Same as above, except without the ability/curse of mutating the event for the ne
    (f ∘ g)(z) = f(z) ↔ g(z) = Q|P
 ```
 Processes `P` and `Q` are, in effect, run concurrently but there is a mechanism for short-circuiting, when `g` does not unify. Reduced chances for concurrency as order is involved. Extremely easy full-system memoization is possible given pure Sink implementations. Does not allow for pipelined edits of events.
+
+***
+
+Slight off topic, but I want to get this out of my head in-line:
+
+Short-circuits/assertions/unification, they help guide optimization of a tree-based unifier. It ultimately would be best to have some combination of compositions such that:
+
+```erlang
+f( #event{name='testing', value=2} ) -> do_f().
+g( #event{name='testing', value=3} ) -> do_g().
+h( #event{name='testing'} ) -> do_h().
+```
+can turn into:
+
+```erlang
+fgh( #event{name='testing',value=N} ) -> 
+    do_h(), % or even spawn( fun do_h/0 )
+    case N of 
+        2 -> do_f(); % and cases order can be optimized
+        3 -> do_g(); 
+        _ -> ignore 
+    end.
+```
+
+Additionally:
+Q: how would we want to do state in this instance? 
+A: You can ignore it. Microservices will hold your state, you just call them via their APIs from your Sinks. For example, say you want to log the event locally and then send it to AWS Kinesis. Typically you would need to hold some state for an AWS Kinesis client connection, and logger needs file descriptors, etc...
+
+```erlang
+criticalToKinesis( #event{level="critical"} = Event ) ->
+    local_logger:info_log(Event, "Sending to Kinesis"),
+    aws_kinesis:send_to_partition( Event ).
+```
+
+Here, the aws_kinesis module would need an instance of the client running. This can be NIFs or a Port Driver to speed things up a tad.
+
+Is there a better way?
