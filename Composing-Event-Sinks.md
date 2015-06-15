@@ -1,17 +1,39 @@
 Composing event sinks is an interesting topic. 
 
-Let's say for the sake of example you have two event sinks **_f_** and **_g_**, suppose they look similar to the following (ignoring my abhorrent syntax for term unification):
+Let's say for the sake of example you have two event sinks `f` and `g`, and suppose they look similar to the following (ignoring my abhorrent syntax for functions and term unification):
 
 ```
-   f : X -> {P,Y}, where X = { {event, T} | T <- [a,b]}
-   g : Z -> {Q,W}, where Z = { {event, T} | T <- [b,c]}
+   f : X -> {P,Y}, where X = [a,b]
+   g : Z -> {Q,W}, where Z = [b,c]
 ```
 
-Namely, **_f_** will match events of types **_a_** or **_b_**, and **_g_** will match events of type **_b_** or **_c_**. Both unify over these events and produce a process _P_ or _Q_ (for sake of generality and to account for concurrency, of course it could just run the process then and there), and some mutation to the original event (i.e. set Y could equal set X and **_f_** just passes the event through, or it could update the type, etc.).
+Namely, `f` will match events of types `a` or `b`, and `g` will match events of type `b` or `c`. Both unify over these events and produce a process (`P` or `Q`), and some mutation to the original event (i.e. set `Y` could equal set `X` and `f` just passes the event through, or it could update the type, etc.). For sake of generality and to account for concurrency, `P` and `Q` could of course just run then and there or scheduled later. Additionally however, it could be the null process, `STOP`, which means it wants to explicitly drop it. 
 
 This generalization makes it easier to tease out the potential choices one can make when composing these two sinks:
 
+```
    (f ∘ g)(x) = f(g(x))
+```
+
+### Non-deterministic Concurrency ###
+
+The first option is to treat sink composition like a set and just unify on all sinks, ignoring order of composition, and ignoring their output. This would look like:
+
+```
+   (f ∘ g)(x) -> f(x)|g(x) = {[P,Q],_}
+```
 
 
+### Stack based Short-Circuit ###
 
+``` 
+   (f ∘ g)(x) -> f(x) iff g(x) != {STOP,_}
+```
+
+### Pass-through Mutations ### 
+
+```
+   (f ∘ g)(x) -> g(x) = {Q,y}, f(y) = {P,_} and Q|P
+```
+
+Q and P do not have to be ordered, just the composition dictates that their results must pass through.
