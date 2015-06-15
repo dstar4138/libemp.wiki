@@ -1,4 +1,36 @@
-Composing event sinks is an interesting topic. 
+Composing event sinks is an interesting topic. The point of this document is to discuss the alternative approaches to composable event sinks and look into whether options are missed by choosing one way over another. We also want to keep in mind that the end goal will be to make a highly fault-tolerant event processor (i.e. our processor `EP = (f ∘ g ∘ h)` where `f,g,h` are all event sinks that perform a small specific task on a subset of the potential events).
+
+Before we turn this into an abstract discussion, lets talk about something more practical. Namely, what would a composed event processor look like functionally. Jumping straight into python-esque pseudo-code:
+
+```python
+ExampleEvent = {'name':'testing', 'type':2, 'timestamp': 1434330201000, 'value' : 19}
+
+def past_5mins( event ) : 
+    threshold = get_current_timestamp() - minutes_to_epoch( 5 )
+    if event['timestamp'] > threshold: return event
+
+def record_testing_values( event ):
+    if event['name'] in ['test','testing','example']:
+        logger.log("value", event['value'])
+    return event
+
+def trigger_type2_err_event( event ):
+    if event['type'] == 2: 
+        emp.trigger_event( PREMADE_ERR_EVENT )
+    return event
+
+EP = lambda event: 
+        trigger_type2_err_event( record_testing_values( past_5mins( event ) )
+```
+
+The issue here, by using a specific language syntax, we recoil in horror at the potential inefficiencies. But this should give you some idea of the types of questions we can ask. For example:
+
+1. Do we want sinks which short-circuit the entire processor (e.g. `past_5mins`)?
+2. Can we [memoize](https://en.wikipedia.org/wiki/Memoization) constant functions (e.g. `trigger_type2_err_event`)?
+3. How much concurrency can we sneak out of this (i.e. after passing checks, `trigger_type2_err_event` and `record_testing_values` can theoretically run in parallel)?
+4. Are there functions which require external state (e.g. `logger` may require file rotation)?
+
+## Theory Discussion ##
 
 Let's say for the sake of example you have two event sinks `f` and `g`, and suppose they look similar to the following (ignoring my abhorrent syntax for functions and term unification):
 
@@ -15,14 +47,25 @@ This generalization makes it easier to tease out the potential choices one can m
    (f ∘ g)(z) = f(g(z))
 ```
 
+Namely, when that first function application happens:
+
+1. When does `f` perform it's unification (i.e. concurrently to `g`, or strictly after)?
+2. What does `f` get as it's parameter.
+3. What happens to the result of `g(x)`?
+4. Can we [memoize](https://en.wikipedia.org/wiki/Memoization) the results only? What can be said about the resulting processes?
+
+
 ### Non-deterministic Concurrency ###
 
-The first option is to treat sink composition like a set and just unify on all sinks, ignoring order of composition, and ignoring their output. This would look like:
+The first option is to treat sink composition like a set and unify on all sinks, this can be with or without order of composition in mind. As a side effect, we would need to ignore the output, or force all sinks to pass the event through unscathed. This would look like:
 
 ```
-   (f ∘ g)(z) -> f(z)|g(z) = {[P,Q],_}
+   f : X -> {P,X}, 
+   g : X -> {Q,X},
+   (f ∘ g)(z) -> f(z)|g(z) = P|Q
 ```
 
+Processes `P` and `Q` are, in effect, run concurrently.
 
 ### Stack based Short-Circuit ###
 
