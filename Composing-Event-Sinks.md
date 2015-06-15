@@ -28,7 +28,7 @@ The issue here, by using a specific language syntax, we recoil in horror at the 
 1. Do we want sinks which short-circuit the entire processor (e.g. `past_5mins`)?
 2. Can we [memoize](https://en.wikipedia.org/wiki/Memoization) constant functions (e.g. `trigger_type2_err_event`)?
 3. How much concurrency can we sneak out of this (i.e. after passing checks, `trigger_type2_err_event` and `record_testing_values` can theoretically run in parallel)?
-4. Are there functions which require external state (e.g. `logger` may require file rotation)?
+4. Are there functions which require external state (e.g. `logger` may require file rotation after `N` events)?
 
 ## Theory Discussion ##
 
