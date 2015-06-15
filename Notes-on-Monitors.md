@@ -5,8 +5,8 @@ Monitors are perhaps the most complicated portion of LibEMP, merely because I wa
 
 
 What are some potential Monitor configurations:
-- stateless?, can I kill and start you up on another node for load-balancing?
-- service?, is it wrapping a external service? this has reprocussions on having 
+- stateless?, can I kill and start you up on another node for load-balancing safely?
+- service?, is it wrapping a external service? this has repercussions on having 
     more than one running at a time. Also,
 - controlled-backend?, should emp start up an external service (from the VM) 
     which your plugin needs? e.g. webcam driver?
