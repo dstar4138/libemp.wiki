@@ -61,7 +61,7 @@ Namely, when that first function application happens:
 3. What happens to the result of `g(x)`?
 4. Can we [memoize](https://en.wikipedia.org/wiki/Memoization) the results only? What can be said about the resulting processes?
 
-The following get slightly more strict as we go. As a result the provide more guarantees, but also more restrictions:
+The following get slightly more strict as we go. As a result they provide more guarantees, but also more restrictions:
 
 #### Non-deterministic Concurrency ####
 
@@ -70,7 +70,7 @@ The first option is to treat sink composition like a set and unify on all sinks,
 ```
    f : X -> {P,X}, 
    g : X -> {Q,X},
-   (f ∘ g)(z) = g(z)|f(z) = P|Q
+   (f ∘ g)(z) = g(z)|f(z) = Q|P
 ```
 
 Processes `P` and `Q` are, in effect, run concurrently and there is no mechanism for short-circuiting besides building the check into both `f` and `g`. Perfect concurrency opportunities, as buffers can be treated as a 1 to Many broadcast to all Sinks. Not much customization available, and may lead to functionally large/inefficient Sink implementations.
