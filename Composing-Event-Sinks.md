@@ -3,14 +3,14 @@ Composing event sinks is an interesting topic. The point of this document is to 
 Before we turn this into an abstract discussion, lets talk about something more practical. Namely, what would a composed event processor look like functionally. Jumping straight into python-esque pseudo-code:
 
 ```python
-ExampleEvent = {'name':'testing', 'type':2, 'timestamp': 1434330201000, 'value' : 19}
+ExampleEvent = {'name':'Testing', 'type':2, 'timestamp': 1434330201000, 'value' : 19}
 
 def past_5mins( event ) : 
     threshold = get_current_timestamp() - minutes_to_epoch( 5 )
     if event['timestamp'] > threshold: return event
 
 def record_testing_values( event ):
-    if event['name'] in ['test','testing','example']:
+    if event['name'].lower() in ['test','testing','example']:
         logger.log("value", event['value'])
     return event
 
