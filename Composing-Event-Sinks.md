@@ -12,7 +12,7 @@ Namely, `f` will match events of types `a` or `b`, and `g` will match events of 
 This generalization makes it easier to tease out the potential choices one can make when composing these two sinks:
 
 ```
-   (f ∘ g)(x) = f(g(x))
+   (f ∘ g)(z) = f(g(z))
 ```
 
 ### Non-deterministic Concurrency ###
@@ -20,20 +20,22 @@ This generalization makes it easier to tease out the potential choices one can m
 The first option is to treat sink composition like a set and just unify on all sinks, ignoring order of composition, and ignoring their output. This would look like:
 
 ```
-   (f ∘ g)(x) -> f(x)|g(x) = {[P,Q],_}
+   (f ∘ g)(z) -> f(z)|g(z) = {[P,Q],_}
 ```
 
 
 ### Stack based Short-Circuit ###
 
 ``` 
-   (f ∘ g)(x) -> f(x) iff g(x) != {STOP,_}
+   (f ∘ g)(z) -> f(z) iff g(z) != {STOP,_}
 ```
 
 ### Pass-through Mutations ###
 
 ```
-   (f ∘ g)(x) -> g(x) = {Q,y}, f(y) = {P,_} and Q|P
+   (f ∘ g)(z) -> g(z) = {Q,y}, f(y) = {P,_} and Q|P
 ```
 
 Q and P do not have to be ordered, just the composition dictates that their results must pass through.
+
+A short circuit can be produced here if `y` does not exist in `X`.
