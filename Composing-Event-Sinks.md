@@ -30,7 +30,7 @@ The first option is to treat sink composition like a set and just unify on all s
    (f ∘ g)(x) -> f(x) iff g(x) != {STOP,_}
 ```
 
-### Pass-through Mutations ### 
+### Pass-through Mutations ###
 
 ```
    (f ∘ g)(x) -> g(x) = {Q,y}, f(y) = {P,_} and Q|P
