@@ -50,10 +50,11 @@ This generalization makes it easier to tease out the potential choices one can m
 Namely, when that first function application happens:
 
 1. When does `f` perform it's unification (i.e. concurrently to `g`, or strictly after)?
-2. What does `f` get as it's parameter.
+2. What does `f` get as it's parameter?
 3. What happens to the result of `g(x)`?
 4. Can we [memoize](https://en.wikipedia.org/wiki/Memoization) the results only? What can be said about the resulting processes?
 
+The following get slightly more strict as we go. As a result the provide more guarantees, but also more restrictions:
 
 ### Non-deterministic Concurrency ###
 
@@ -62,23 +63,26 @@ The first option is to treat sink composition like a set and unify on all sinks,
 ```
    f : X -> {P,X}, 
    g : X -> {Q,X},
-   (f ∘ g)(z) -> f(z)|g(z) = P|Q
+   (f ∘ g)(z) = g(z)|f(z) = P|Q
 ```
 
-Processes `P` and `Q` are, in effect, run concurrently.
+Processes `P` and `Q` are, in effect, run concurrently and there is no mechanism for short-circuiting besides building the check into both `f` and `g`. Perfect concurrency opportunities, as buffers can be treated as a 1 to Many broadcast to all Sinks. Not much customization available, and may lead to functionally large/inefficient Sink implementations.
 
 ### Stack based Short-Circuit ###
 
+Similarly to the above example, but instead, we have a strict order to the computation. 'f(y)' runs if and only if `g(z)` returns and provides a `y` which is in the domain of 'f'.
+
+```
+   (f ∘ g)(z) = { Q|f(y) | g(z) = {Q,y} } = Q|{P,_} = Q|P
+```
+
+`Q` and `P` do not have to be ordered, just the composition dictates that their results must pass through. They can run concurrently but chances are reduced as order is involved. We additionally get the ability/curse of mutating the event for the next Sink. We can add memoization on a per function basis.
+
+### Process-based Short-Circuit ###
+
+Same as above, except without the ability/curse of mutating the event for the next Sink. Here: `f(z)` runs if and only if `g(z)` does not return a `STOP` process.
+
 ``` 
-   (f ∘ g)(z) -> f(z) iff g(z) != {STOP,_}
+   (f ∘ g)(z) = f(z) ↔ g(z) = Q|P
 ```
-
-### Pass-through Mutations ###
-
-```
-   (f ∘ g)(z) -> g(z) = {Q,y}, f(y) = {P,_} and Q|P
-```
-
-Q and P do not have to be ordered, just the composition dictates that their results must pass through.
-
-A short circuit can be produced here if `y` does not exist in `X`.
+Processes `P` and `Q` are, in effect, run concurrently but there is a mechanism for short-circuiting, when `g` does not unify. Reduced chances for concurrency as order is involved. Extremely easy full-system memoization is possible given pure Sink implementations. Does not allow for pipelined edits of events.
