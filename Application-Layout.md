@@ -14,7 +14,7 @@ Monitor crashes are handled on a `one_for_one` basis and will just restart the M
 
 ## External Components
 
-As LibEMP is just an orchestration layer, we want to make it fairly simple to use it as such, and not be tied to an ecosystem that isn't right for your application. The application my also not have a choice as to what language/system/architecture it uses, or even have access to it (in the case of external services).
+As LibEMP is just an orchestration layer, we want to make it fairly simple to use it as such, and not be tied to an ecosystem that isn't right for your application. The application may also not have a choice as to what language/system/architecture it uses, or even have access to it (in the case of external services).
 
 LibEMP thus is being tooled with a level of indirection in mind for plugging in components using (TCP/UDP/ZeroMQ) Sockets and Erlang's Native Interfaces. These plugs will provide standard RPC mechanisms for triggering actions on the Component well as provide the standard LibEMP functionality such as pushing events to a Buffer or pulling from it.
 
@@ -30,6 +30,6 @@ Buffers are what implement the storage mechanism of Events. These events do not 
 
 ![Figure 3](https://github.com/Empd/emp-website/raw/master/images/design/CaptureProcessingNodes.png "Figure 3: Distributed LibEMP Application")
 
-In addition to this, we see how LibEMP can break up its **event generation** from its **event processing**. A second LibEMP Node could be started without any Monitors and just a set of Sinks. This Event Processing style node could then be initialized on multiple computers to become a fleet of Event Processing Engine. Event Generation Nodes can then be light weight and loaded onto embedded platforms using a single Monitor for its purpose and a distributed Buffer implementation.
+In addition to this, we see how LibEMP can break up its **event capturing** from its **event processing**. A second LibEMP Node could be started without any Monitors and just a set of Sinks. This Event Processing style node could then be initialized on multiple computers to become a fleet of Event Processing Engine. Event Capture Nodes can then be light weight and loaded onto embedded platforms using a single Monitor for its purpose and a distributed Buffer implementation.
 
 This layout is up to the discretion of the Application designer, but LibEMP's goal is to make those designs easier by implementing a test bed, fault-tolerant application initializer, and simple orchestration framework right out of the gate. 
