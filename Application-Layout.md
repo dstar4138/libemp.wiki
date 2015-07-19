@@ -26,6 +26,10 @@ As the image shows, we are targeting Plug-In functionality for Monitors first, b
 
 Distributed Computing in Erlang opens up a number of concerns (including Security issues). Rather than rely on Erlang's implementation and tie ourselves into a language implementation, we enforce (or suggest really) the following: Distributed Buffers.
 
-Buffers are what implement the storage mechanism of Events. These events do not have to be stored on the local machine, and for extreme fault-tolerance purposes, this could be seen as a horrible idea.
+Buffers are what implement the storage mechanism of Events. These events do not have to be stored on the local machine, and for extreme fault-tolerance purposes, this could be seen as a horrible idea. Thus, you can implement a distributed buffer either using Erlang's built-in Mnesia DB or a service such as AWS SQS or host a [distributed queue](http://queues.io/) (of which there are many possibilities).
 
 ![Figure 3](https://github.com/Empd/emp-website/raw/master/images/design/CaptureProcessingNodes.png "Figure 3: Distributed LibEMP Application")
+
+In addition to this, we see how LibEMP can break up its **event generation** from its **event processing**. A second LibEMP Node could be started without any Monitors and just a set of Sinks. This Event Processing style node could then be initialized on multiple computers to become a fleet of Event Processing Engine. Event Generation Nodes can then be light weight and loaded onto embedded platforms using a single Monitor for its purpose and a distributed Buffer implementation.
+
+This layout is up to the discretion of the Application designer, but LibEMP's goal is to make those designs easier by implementing a test bed, fault-tolerant application initializer, and simple orchestration framework right out of the gate. 
