@@ -6,7 +6,7 @@ That being said, welcome to the libemp wiki!
 
 Building distributed systems is hard, it's worse without knowing all the trade offs you are implicitly making ahead of time. LibEMP targets a set of distributed systems for handling event processing, and attempts to both ease their creation as well as making these design decisions apparent and easier to make. LibEMP is a dynamic orchestration library and plug-in framework for event generation, routing, and processing. It handles the fault-tolerance, scaling, and abstractions involved for building your own event generators, routers, and processors.
 
-To learn more start with our [High Level Design](https://github.com/dstar4138/libemp/wiki/High-Level-Design), or the [README.md](https://github.com/dstar4138/libemp/blob/master/README.md). For more in-depth, see the many Design Notes pages to the right-hand side.
+To learn more start with our [High Level Design](https://github.com/dstar4138/libemp/wiki/High-Level-Design), or the [README.md](https://github.com/dstar4138/libemp/blob/master/README.md). For more in-depth, see the many "Notes on" or "Research on" pages to the right-hand side. These will give more explanation into our thought processes and current implementation goals.
 
 ## Current Use Cases ##
 
