@@ -2,9 +2,11 @@ The following are potential implementations for the LibEMP Sink component archit
 
 ## `sinkTest1`: Pre-Wired Sink Stacks
 
-The `sinkTest1` branch provides an implementation of a composable Event Sink which is easy to develop in Erlang, however not much testing has been done at this point to check its' language agnosticism (however it should be straight forward to NIF/Port-ize). 
+The `sinkTest1` branch provides an implementation of a [Composable Event Sink](https://github.com/dstar4138/libemp/wiki/Notes-on-Composing-Event-Sinks) which both eases fault-tolerant and scalability, but also easy to develop (at least in Erlang, not much testing has been done at this point to check its' language agnosticism; however it should be straight forward to NIF/Port-ize). 
 
-This implementation adds a level of indirection to the Event Sink by way of an Event Processor. Instead of the looping logic being in the Sink itself, the Processor is the looper and it is given a "Sink Stack" or a list of Sinks in the order they need to be composed. This composition is provided via a wiring diagram prior to system startup. The Processor acts as the unit of parallelism for the Sink mechanism. By this I mean we can scale up Processors as a worker pool, or create X number of unique Event Stacks for A/B style event processing. These Processors have a one-to-many relationship with Buffers, in that a buffer could have many Processors, but a Processor may only link to one Buffer. Thus a priority queue buffer setup could have separate Processors, thus improving the flexibility of this abstraction.
+This implementation adds a level of indirection to the Event Sink by way of an Event Processor. Instead of the looping logic being in the Sink itself or encapsulated in a generic behaviour, the Processor is the looping and construction logic. It is given a "Sink Stack" or a list of Sinks in the order they need to be composed and a link to the buffer to pull events from. This composition is provided via a wiring diagram prior to system startup. 
+
+The Processor acts as the unit of parallelism for the Sink mechanism. By this I mean we can scale up Processors as a worker pool, or create X number of unique Event Stacks for A/B style event processing. These Processors have a one-to-many relationship with Buffers, in that a buffer could have many Processors, but a Processor may only link to one Buffer. Thus a priority queue buffer setup could have separate Processors, thereby improving the flexibility of this abstraction.
 
 ### Implementation
 
@@ -53,7 +55,11 @@ The `libemp_sink` behaviour for this implementation only requires a single funct
     {drop, NewState :: term()}.
 ```
 
-Note the comments and the return types of the `process/3` callback. The Sink may alter the incoming event and can also drop it completely, effectively firewalling it from further computation. Figure 2 shows this Event Processing loop.
+Note the comments for, and the return types of, the `process/3` callback. The Sink may alter the incoming event and can also drop it completely, effectively firewalling it from further computation. Figure 2 shows this Event Processing loop.
 
 ![Figure 2](https://github.com/Empd/emp-website/raw/master/images/design/SinkTest1ProcessorFunction.png "Figure 2: Processor Layout")
+
+While it is entirely possible to just implement a single Sink for all of your business logic, this is just one potential use case. Additional use-cases may be to dynamically introduce filters for DoS prevention, or injectors which provide additional context based on saved data (e.g. lookup account information to inject into the event). We do not want our implementation to get in the way, we just need to experiment with how much information we need to provide as much benefit as possible (e.g. is the sink a pure function? can I memoize it's output and cache it for quick lookups?).
+
+While this has not been tested completely, having composable Sinks also opens up a level of customizability in terms of implementation language too. Being able to use the right tool for the job, can make all the difference. It also allows for use of pre-existing business logic usage so it can be patched in with minimal effort (i.e. a sink to convert the event into something consumable, then a sink which wraps the external code base).
 
