@@ -10,6 +10,8 @@ This implementation adds a level of indirection to the Event Sink by way of an E
 
 The Event Processor starts up a separate supervisory tree under the primary `libemp_sup`. This tree starts up all the Processors required (defined by configuration). On start up, a Processor links itself to its Buffer, so if a Buffer goes down, the Processor linked to it goes down as well. Also on startup, the Processor constructs and builds its own Event Sink Stack. The processor at this point will know how pure the Sinks are by noting how many require State maintained (note: purity here also hopes to provide future optimizations for caching/memoization).
 
+![Figure 1](https://github.com/Empd/emp-website/raw/master/images/design/SinkTest1ApplicationLayout.png "Figure 1: Application Layout")
+
 The `libemp_sink` behaviour for this implementation only requires a single function at minimum, but three at maximum: 
 
 ```erlang
@@ -50,4 +52,8 @@ The `libemp_sink` behaviour for this implementation only requires a single funct
     drop |
     {drop, NewState :: term()}.
 ```
+
+Note the comments and the return types of the `process/3` callback. The Sink may alter the incoming event and can also drop it completely, effectively firewalling it from further computation. Figure 2 shows this Event Processing loop.
+
+![Figure 2](https://github.com/Empd/emp-website/raw/master/images/design/SinkTest1ProcessorFunction.png "Figure 2: Processor Layout")
 
