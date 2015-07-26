@@ -10,7 +10,7 @@ To learn more start with our [High Level Design](https://github.com/dstar4138/li
 
 ## Current Use Cases ##
 
-EMP-D stands for the Extensible Monitoring Platform Daemon, and it builds on top of LibEMP to provide a dynamic subscription language, a clean user interfacing mechanism, and an Interface and Plug-in repository (for different event sources). Its goals are to be a personalizable monitoring platform that can scale from a single laptop, to a cloud spare machines spread over the globe.
+[EMP-D](https://github.com/Empd) stands for the Extensible Monitoring Platform Daemon, and it builds on top of LibEMP to provide a dynamic subscription language, a clean user interfacing mechanism, and an Interface and Plug-in repository (for different event sources). Its goals are to be a personalizable monitoring platform that can scale from a single laptop, to a cloud spare machines spread over the globe.
 
 LibEMP however does not share these goals exclusively. It attempts to stay out of the way for the parent application to make these goals. For example, a high speed and high throughput message router can benefit from LibEMP abstractions to become distributed. Wrapping multiple instances as LibEMP 'Sinks' not only allows for easier producer routing, but also provides fault-tolerance and faster scaling possibilities.
 
