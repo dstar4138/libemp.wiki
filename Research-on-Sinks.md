@@ -2,7 +2,7 @@ The following are potential implementations for the LibEMP Sink component archit
 
 ## `sinkTest1`: Pre-Wired Sink Stacks
 
-The `sinkTest1` branch provides an implementation of a [Composable Event Sink](https://github.com/dstar4138/libemp/wiki/Notes-on-Composing-Event-Sinks) which both eases fault-tolerant and scalability, but also easy to develop (at least in Erlang, not much testing has been done at this point to check its' language agnosticism; however it should be straight forward to NIF/Port-ize). 
+The `sinkTest1` branch provides an implementation of a [Composable Event Sink](https://github.com/dstar4138/libemp/wiki/Notes-on-Composing-Event-Sinks) which both eases fault-tolerance and scalability, but also easy to develop (at least in Erlang, not much testing has been done at this point to check its' language agnosticism; however it should be straight forward to NIF/Port-ize). 
 
 This implementation adds a level of indirection to the Event Sink by way of an Event Processor. Instead of the looping logic being in the Sink itself or encapsulated in a generic behaviour, the Processor is the looping and construction logic. It is given a "Sink Stack" or a list of Sinks in the order they need to be composed and a link to the buffer to pull events from. This composition is provided via a wiring diagram prior to system startup. 
 
