@@ -10,9 +10,11 @@ The Processor acts as the unit of parallelism for the Sink mechanism. By this I 
 
 ### Implementation
 
-The Event Processor starts up a separate supervisory tree under the primary `libemp_sup`. This tree starts up all the Processors required (defined by configuration). On start up, a Processor links itself to its Buffer, so if a Buffer goes down, the Processor linked to it goes down as well. Also on startup, the Processor constructs and builds its own Event Sink Stack. The processor at this point will know how pure the Sinks are by noting how many require State maintained (note: purity here also hopes to provide future optimizations for caching/memoization).
+The Event Processor starts up a separate supervisory tree under the primary `libemp_sup`. This tree starts up all the Processors required (defined by configuration). On start up, a Processor links itself to its Buffer, so if a Buffer goes down, the Processor linked to it goes down as well. Also on startup, the Processor constructs and builds its own Event Sink Stack. This stack is used to record the order to allow the Event Sinks to process an incoming event. The processor at this point will know how pure the Sinks are by noting how many require State maintained (note: purity here also hopes to provide future optimizations for caching/memoization).
 
 ![Figure 1](https://github.com/Empd/emp-website/raw/master/images/design/SinkTest1ApplicationLayout.png "Figure 1: Application Layout")
+
+Additional key points about the Event Sink Stack is that a Processor can easily record its current state for processing as long as the Sinks are contained in small enough chunks. Part of Processor start up can be extended to allow for alternative mechanisms of fault-tolerance such that if a Sink fails to process an incoming event, the Processor could rerun the sink or rerun the whole stack, etc.
 
 The `libemp_sink` behaviour for this implementation only requires a single function at minimum, but three at maximum: 
 
