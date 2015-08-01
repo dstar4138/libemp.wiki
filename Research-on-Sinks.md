@@ -65,3 +65,36 @@ While it is entirely possible to just implement a single Sink for all of your bu
 
 While this has not been tested completely, having composable Sinks also opens up a level of customizability in terms of implementation language too. Being able to use the right tool for the job, can make all the difference. It also allows for use of pre-existing business logic usage so it can be patched in with minimal effort (i.e. a sink to convert the event into something consumable, then a sink which wraps the external code base).
 
+### Questions & Concerns
+
+* This looks like it pulls events rather than a push mechanism?
+
+Push systems are great when the processing of an event does not require validation or confirmation of completion. Additionally these types of systems tend to scale well because there is very little inter-network communication. Typically however these systems are utilized for Pub-Sub frameworks rather than straight up event processing engines. `<brain dump warning>` However, let's look at a couple of possibilities:
+
+1. Constant High Trigger Rate: This equates to _high strain on the endpoints_ of the system. Let's say we register our Sink and it suddenly gets blasted with events. We would either have to build a throttling mechanism into the registration process and add logic upstream; or we would need to provide secondary buffers on endpoints with logic on how to handle overflow. If these implementation details were not implemented by default we would be unable to utilize lower-power processors. Systems already exist for high-throughput event-processing, Erlang even has the `gen_event` package which is meant for this style work flow. 
+
+    > It would be worth looking into trading out `libemp_processor` with `gen_event` wrappers and a broker to handle the data pushes from a `libemp_buffer` as another mix-and-match feature.
+
+2. Constant Low Trigger Rate: This is the use-case for which push-based systems were built (note, however, I may be seen as conflating the issue since I'm talking about this from the Sink's point-of-view). Although, this still requires the extensive framework as mentioned above because events may take a long time to process. If the use-case in question has quickly processed events, this is a non-issue.
+
+3. "Bursty" Traffic: The above complications still take place. Issues here are harder to characterize without details regarding speed/duration/quantity of the bursts the system gets, but events could still stack up or overwhelm Sinks on low-powered processors. 
+
+In the end it all comes down to the question regarding the Sink and Buffer interaction. Systems targeting high-power processors such as clustered processing engines already exist; and they cannot downscale well. To scale on a heterogeneous networks we need the downstream to dictate the ability and desire to process incoming events.
+
+For pull-based, this may equate to _higher latencies for processing an individual event_ as there are two calls, a request and a reply before an action can be taken. Additionally, this is also commonly due to the reliance on a timeout mechanism on the Sink side; this is to reduce the quantity of "pull" requests on server side so as to reduce server strain. Another, potentially more optimal solution is an advertisement system (i.e. "Hey buffer I'm ready for the next one.") `</brain dump warning>`.
+
+* Where can things fail, how does this attempt to rectify issues here?
+
+While any number of errors can take place, we generally want to fail first and ask questions later. So to ease push/pull and design-requirement/implementation discussions we assume a Buffer will not consider the event processed until it receives the next pull request (from that Sink). Additionally we assume that all Sinks only request a single event (never in batches, however the guarantees can be applied to them as well). We make these assumptions as they are concerns which should be taken by the Buffer rather than the Sink.
+
+1. An individual Sink can fail.
+    * In this case the processor can rerun the sink, skip it and continue to the next one, skip it and drop it, or rerun the whole stack from the beginning. This should be part of the configuration returned by sink initialization.
+    * I feel like sinks should act as transactional as possible so that they can be repeated and auto-heal as much as possible.
+2. A whole Processor can fail (this covers other possible stack failures).
+    * In other-words, a failure on the stack can propagate up and crash a whole processor. We use Erlang's restarting abilities to load up the Processor again. The developer would need to provide an additional bit of configuration to decide whether to re-attempt event processing or to allow for discards.
+3. A Buffer connection can fail.
+    * This means either the local buffer crashes, or the networked buffer looses connection. In either case, by default, the whole system fails over and restarts the buffer (this could involve re-population), and the Processors all restart.
+4. A Node can fail (this covers network disconnects).
+    * From the distributed buffers point of view, this means the sink crashed.
+    * From the sinks point of view it is either crashed or this reverts to #3.
+
