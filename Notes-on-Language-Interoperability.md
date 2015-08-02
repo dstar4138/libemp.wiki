@@ -33,5 +33,5 @@ process( Event, _, Port ) ->
 Some notes about this:
 
 * Decode could be extremely simple if all Monitors were written in Java and just pushed events as serialized java objects. The Sink only needs to deserialize and process them as needed. I don't want to dictate the types of objects or the serialization framework needed here.
-* Process/1 should really be process/2 so that it can be passed its state. But really most ports could maintain there own (as shown here). It is only Erlang that requires its own, thus the patching Erlang process could just maintain the Port.
+* The java `process/1` should really be `process/2` so that it can be passed its state. But really most ports could maintain there own (as shown here). It is only Erlang that requires its own, thus the wrapper Erlang process could just maintain the Port.
 * Note in the Erlang code loader it makes not attempt to trap exits. This could be explicit so that the whole thing fails up to the Processor (which should trap_exit). Alternatively it could trap it and restart the connection if needed here.
