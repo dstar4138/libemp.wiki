@@ -12,4 +12,5 @@ Some decisions that must be made:
 - etc.
 
 [1] - https://www.youtube.com/watch?v=cQohRGGqevo&list=UUQ7dFBzZGlBvtU2hCecsBBg
+
 [2] - http://www.erlang-factory.com/static/upload/media/1411659923678189runningforever.pdf
