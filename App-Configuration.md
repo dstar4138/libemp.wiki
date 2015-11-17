@@ -62,6 +62,14 @@ By default Monitors are linked to the first Buffer created, but you can force wi
 {monitor, Buffer, Module, [Configs]}.
 ```
 
+## Includes 
+
+You can break out configs into multiple files and have Node configurations be just a set of "include"s. For example:
+
+```erlang
+{include, RelativeOrAbsolutePathToWireFile}.
+```
+
 # Examples:
 
 Given our `libemp_examples` package, we can start up multiple applications all with the same node. We define a node by giving it a buffer and an application wiring. In so far as we can ask the application to parse multiple wire files:
