@@ -28,11 +28,12 @@ but default to the module's name.
 ### Sink Stacks
 
 The stack itself defines the order a sink should be allowed to process an event, as well 
-as how to handle failures at any point along its processing.
+as how to handle failures at any point along its processing. But they also tie Sinks to a particular buffer.
 
 ```erlang
 {stack, [ SinkName, {SinkName, FaultHandlerFunction}, ... ]}.
-{stack, DefaultHandler, [ SinkName, {SinkName, FaultHandlerFunction}, ...]}.
+{stack, Buffer, [ SinkName, {SinkName, FaultHandlerFunction}, ... ]}.
+{stack, DefaultHandler, Buffer, [ SinkName, {SinkName, FaultHandlerFunction}, ...]}.
 ```
 
 ### Fault Handling Functions
