@@ -23,17 +23,26 @@ but default to the module's name.
 ```erlang
 {sink, Module, [Configs]}.
 {sink, Name, Module, [Configs]}.
+{sink, Buffer, Name, Module, [Configs]}.
 ```
 
-### Sink Stacks
+### Stack Sink
 
-The stack itself defines the order a sink should be allowed to process an event, as well 
-as how to handle failures at any point along its processing. But they also tie Sinks to a particular buffer.
+LibEMP has a special type of Sink, called the Stack Sink. The Stack defines the order a sink should be allowed to process an event, as well as how to handle failures at any point along its processing. Stacks can also have sub-stacks within them.
 
 ```erlang
-{stack, [ SinkName, {SinkName, FaultHandlerFunction}, ... ]}.
-{stack, Buffer, [ SinkName, {SinkName, FaultHandlerFunction}, ... ]}.
-{stack, DefaultHandler, Buffer, [ SinkName, {SinkName, FaultHandlerFunction}, ...]}.
+{stack, [ StackItem, ... ]}.
+{stack, Buffer, [ StackItem, ... ]}.
+{stack, DefaultHandler, Buffer, [ StackItem, ... ]}.
+```
+
+Stack Items can be a named Sink, or a stack definition internally:
+
+```erlang
+StackItem := SinkName :: atom() 
+           | { SinkName, FaultHandler :: atom() | fun( (_,_,_) -> ... ) }
+           | {stack, [ StackItem ]}
+           | {stack, DefaultFaultHandler, [ StackItem ]}
 ```
 
 ### Fault Handling Functions
@@ -48,7 +57,7 @@ Functions can be defined in two different ways (via refrencing it or defining it
 You can name it via the `fault_function` triple, or inline in the Stack definition.
 
 ```erlang
-{stack, fun(_,_,_) -> ... end, [...]}.
+{stack, fun(_,_,_) -> ... end, _, [...]}.
 {stack, [ {mysink, myhandlername}, ...]}.
 {stack, [ {mysink, fun mymod:myfun/3}, ... ]}.
 {stack, [ {mysink, fun(_,_,_) -> ... end}, ... ]}.
