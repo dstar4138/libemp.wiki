@@ -18,6 +18,14 @@ Alpha's goal is to be functional for single-project development. There will be b
 ## v1.0 - First Release
 Without committing to a release, but knowing for sure it doesn't belong in alpha, there are a few tasks that need to be investigated and implemented. First release's goal is to be functional for iterative development and live application replacement. Ideally there would be no open issues regarding fault-behaviour, multi-node functionality, or language-agnosticism.
 
+* Application Injection
+  * Default Buffer/Processor functionality - *Monitors by default link to a buffer, sink stacks by default would read from it.*
+  * Selective stack shutdown - *Stacks on processors should selectively be shutdown by App.*
+* Monitor Registration
+  * Event Type registration
+    * Event validation mechanism
+  * Action Registration
+    * Automatic Sink-as-Action translation *(i.e. an event type, wire its attributes to action parameters with no code.)*
 * Validation Testing:
   * 100% Unit testing for core modules/components.
   * Integration testing mechanisms for component development.
@@ -25,9 +33,6 @@ Without committing to a release, but knowing for sure it doesn't belong in alpha
 * Easy release management
   * Raw Erlang releases
   * Docker?
-* Application Injection
-  * Default Buffer/Processor functionality - *Monitors by default link to a buffer, sink stacks by default would read from it.*
-  * Selective stack shutdown - *Stacks on processors should selectively be shutdown by App.*
 * Default/System Applications
   * Node monitoring for system faults (i.e. event on system changes).
   * OS monitoring 
