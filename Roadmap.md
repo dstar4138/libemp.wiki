@@ -52,3 +52,5 @@ The following are nice-to-haves that we are potentially putting off for reasons 
     For each component, upgrade paths are necessarily a part of the API. We should be able to hotswap the component and roll back on failures. For example, if I want to push a new implementation of the buffer that should be faster, I don't want to have to take down the entire app, just replace a buffer.
 * **Visualization and Management:** 
     We would like to have a management console/cli that allows us to configure the system at both the Application, and Cluster level.
+* **Sink State-Sharing in Clusters:**
+    Sinks may want to share or consolidate state across a cluster. It is debatable whether LibEMP should event provided this functionality built-in.
