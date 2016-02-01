@@ -3,7 +3,7 @@ This road-map is free to change as we discuss the importance of these sub-goals.
 ## v0.1 - Alpha
 Alpha's goal is to be functional for single-project development. There will be broken pieces, but it should have a minimal amount of functionality:
 
-* Node Startup & Wiring
+* ~~Node Startup & Wiring~~
   * ~~Empty node Startup~~
   * ~~Single App Startup~~
     * ~~Single Buffer Apps~~
