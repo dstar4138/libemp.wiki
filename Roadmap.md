@@ -5,12 +5,12 @@ Alpha's goal is to be functional for single-project development. There will be b
 
 * Node Startup & Wiring
   * ~~Empty node Startup~~
-  * Single App Startup
+  * ~~Single App Startup~~
     * ~~Single Buffer Apps~~
-    * Multi Buffer Apps
+    * ~~Multi Buffer Apps~~
   * ~~Serial processing of events~~
   * ~~Parallel processing of events~~
-  * Simple Wiring Configuration
+  * ~~Simple Wiring Configuration~~
 * ~~App Shutdown~~
 * ~~Node Shutdown~~
 * Selective Debug Builds
